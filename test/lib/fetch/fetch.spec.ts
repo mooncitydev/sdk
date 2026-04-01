@@ -28,6 +28,8 @@ describe("fetchWithRetry", () => {
   }
 
   let originalGlobalThis: typeof globalThis;
+  /** Node exposes `fetch` as an accessor; sinon.stub(globalThis, "fetch") does not intercept calls. */
+  let originalFetchDescriptor: PropertyDescriptor | undefined;
 
   beforeEach(() => {
     // Ensure globalThis is available (other tests may delete it from global)
@@ -39,11 +41,21 @@ describe("fetchWithRetry", () => {
       });
     }
     originalGlobalThis = globalThis;
-    fetchStub = sinon.stub(globalThis, "fetch");
+
+    originalFetchDescriptor = Object.getOwnPropertyDescriptor(globalThis, "fetch");
+    fetchStub = sinon.stub();
+    Object.defineProperty(globalThis, "fetch", {
+      value: fetchStub,
+      writable: true,
+      configurable: true,
+      enumerable: true,
+    });
   });
 
   afterEach(() => {
-    sinon.restore();
+    if (originalFetchDescriptor) {
+      Object.defineProperty(globalThis, "fetch", originalFetchDescriptor);
+    }
     // Restore globalThis if it was removed by other tests
     if (typeof globalThis === "undefined") {
       Object.defineProperty(global, "globalThis", {

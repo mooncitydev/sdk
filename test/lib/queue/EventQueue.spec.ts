@@ -129,7 +129,11 @@ describe("EventQueue", () => {
     sinon.restore();
     delete (global as any).window;
     delete (global as any).document;
-    delete (global as any).globalThis;
+    Object.defineProperty(global, "globalThis", {
+      value: global,
+      writable: true,
+      configurable: true,
+    });
     delete (global as any).crypto;
     if (jsdom) {
       jsdom.window.close();

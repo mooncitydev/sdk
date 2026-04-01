@@ -16,7 +16,7 @@ pnpm test
 
 ### Link the Local Package
 
-To test your SDK changes in a a test app, you can link the package locally using `npm link` or `pnpm link`.
+To test your SDK changes in a test app, you can link the package locally using `npm link` or `pnpm link`.
 
 For example, if your projects are in the same directory:
 
